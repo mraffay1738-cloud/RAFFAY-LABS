@@ -1,26 +1,327 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   DESIGN SYSTEM: "Paper / Ink / Cobalt"
+   Neo-brutalist editorial + Swiss grid + technical blueprint.
+   Every colour, font and motion value lives in this block. Change it here,
+   not in components.
+   ========================================================================== */
+
+@theme {
+  /* Surfaces */
+  --color-paper: #f1ece1;
+  --color-paper-2: #e7e1d3;
+  --color-paper-3: #dcd5c4;
+  --color-ink: #0e0e0c;
+  --color-ink-2: #3a3934;
+  --color-ink-3: #66635a;
+  --color-rule: #c9c1ae;
+
+  /* Accents */
+  --color-cobalt: #1d3bff;
+  --color-cobalt-deep: #1128c9;
+  --color-cobalt-ink: #0a1a8f;
+  --color-lime: #d4ff3a;
+  --color-signal: #e8431f;
+
+  /* Type */
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Code", monospace;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
+
+  --breakpoint-3xl: 1800px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ---------- Base ---------- */
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+    --grid-size: 24px;
+  }
+
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Utilities ---------- */
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility display-xl {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.82;
+}
+
+/* Thin technical grid on paper */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(14 14 12 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(14 14 12 / 0.06) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+/* Blueprint grid on cobalt */
+@utility bg-blueprint {
+  background-color: var(--color-cobalt);
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size:
+    96px 96px,
+    96px 96px,
+    12px 12px,
+    12px 12px;
+}
+
+/* Hard offset shadow, the one "brutalist" depth cue we allow */
+@utility shadow-hard {
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* ---------- Boot sequence (CSS only, never blocks content) ---------- */
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: end start;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  animation: boot-out 450ms var(--ease-snap) 1500ms forwards;
+}
+
+.boot__line {
+  opacity: 0;
+  animation: boot-line 1ms linear forwards;
+}
+
+.boot__bar {
+  height: 2px;
+  margin-top: 0.75rem;
+  width: min(22rem, 70vw);
+  background: rgb(241 236 225 / 0.15);
+  overflow: hidden;
+}
+
+.boot__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-lime);
+  transform-origin: left;
+  animation: boot-bar 1300ms var(--ease-out-expo) forwards;
+}
+
+html.no-boot .boot {
+  display: none;
+}
+
+@keyframes boot-line {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes boot-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes boot-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    display: none;
+  }
+}
+
+/* ---------- Marquee ---------- */
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Status pulse ---------- */
+
+.pulse-dot {
+  position: relative;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  animation: pulse-ring 2s var(--ease-out-expo) infinite;
+}
+
+@keyframes pulse-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* ---------- Page transitions (React <ViewTransition>) ---------- */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Forward: old page leaves upward, new page is revealed by a wipe */
+::view-transition-old(.nav-forward) {
+  animation: 180ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.nav-forward) {
+  animation: 520ms var(--ease-out-expo) both vt-wipe-up;
+}
+::view-transition-old(.nav-back) {
+  animation: 180ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.nav-back) {
+  animation: 520ms var(--ease-out-expo) both vt-wipe-down;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-wipe-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes vt-wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Reduced motion: one switch for everything ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  .marquee {
+    animation: none;
+  }
 }
