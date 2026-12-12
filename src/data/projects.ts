@@ -84,7 +84,6 @@ export const projects: Project[] = [
     title: "Cyber Buddy",
     kind: "build",
     discipline: "Embedded · AI · Robotics",
-    featured: true,
     tagline: "An ESP32 companion robot with a face, a sense of touch and an AI to talk to.",
     summary:
       "An interactive desk robot built around an ESP32. It shows emotions on a 128×64 OLED, reacts to three touch pads, turns its head with a servo, and holds conversations through a Python AI backend.",
@@ -255,6 +254,7 @@ export const projects: Project[] = [
     title: "Maison Lune",
     kind: "build",
     discipline: "Web · Full-stack",
+    featured: true,
     tagline: "An online booking system for a salon that can't be double-booked.",
     summary:
       "A full-stack booking system for a fictional London hair salon. Customers see live availability for each stylist and book in four steps. The owner runs the day from a dashboard with a per-stylist diary and revenue numbers. Built with Next.js, TypeScript and PostgreSQL.",
