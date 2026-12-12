@@ -112,7 +112,7 @@ if (b == -1) {
                 </p>
               </div>
               <div className="min-w-0 lg:col-span-5">
-                <p className="label-mono text-ink-3">npm run test:booking · against the live database</p>
+                <p className="label-mono text-ink-3">npm run test:booking · real Postgres</p>
                 <div className="mt-2 border border-ink bg-ink p-4 font-mono text-[12.5px] leading-relaxed text-paper">
                   {[
                     "slots skip a busy 10:00–10:30",
@@ -125,24 +125,76 @@ if (b == -1) {
                     "time outside working hours rejected",
                     "past dates can't be booked",
                     "cancelled slot can be booked again",
+                    "deposit is 20%, at least £10",
+                    "unpaid booking holds its slot, no email yet",
+                    "webhook + return page race → confirmed once",
+                    "unpaid hold expires → slot freed",
+                    "cancel ≥ 24 h ahead works, inside 24 h refused",
+                    "confirmation and cancellation emails recorded",
+                    "reminders sent once, never repeated",
                   ].map((t) => (
                     <p key={t}>
                       <span className="text-lime">✓</span> {t}
                     </p>
                   ))}
-                  <p className="mt-2 text-paper/60">All 10 checks passed.</p>
+                  <p className="mt-2 text-paper/60">All 17 checks passed.</p>
                 </div>
               </div>
             </div>
           </Block>
-          <Block n="E2" title="Try it">
+          <Block n="E2" title="Payments, applied exactly once">
+            <p className="mb-6 max-w-2xl leading-relaxed text-ink-2">
+              After a customer pays, two messages arrive: Stripe&apos;s webhook and the customer&apos;s browser
+              returning from checkout. Either can come first, and the webhook may be retried. If both confirmed the
+              booking, the customer would get two emails, or a refund could be lost.
+            </p>
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
+                <p className="label-mono text-ink-3">src/lib/data/bookings.ts · excerpt</p>
+                <pre className="mt-2 overflow-x-auto border border-ink bg-paper-2 p-4 font-mono text-[12.5px] leading-relaxed">
+                  <code>{`// Only one caller can win this update.
+const confirmed = await db
+  .update(bookings)
+  .set({ status: "confirmed", depositStatus: "paid" })
+  .where(and(
+    eq(bookings.id, bookingId),
+    eq(bookings.status, "pending_payment"),
+  ))
+  .returning({ id: bookings.id });
+
+if (confirmed.length) await notify(bookingId, "confirmation");`}</code>
+                </pre>
+              </div>
+              <ul className="min-w-0 space-y-4 text-sm leading-relaxed text-ink-2 lg:col-span-5">
+                <li>
+                  <span className="label-mono block text-ink">Held, not lost</span>
+                  While the customer pays, the booking keeps its slot under the same no-overlap rule. If they walk away,
+                  the hold expires just after Stripe closes the checkout, so a last-second payment still finds its slot.
+                </li>
+                <li>
+                  <span className="label-mono block text-ink">Verified</span>
+                  Webhooks are checked against Stripe&apos;s signature on the raw request body. Checkout sessions and
+                  refunds use idempotency keys, so a retry never charges or refunds twice.
+                </li>
+                <li>
+                  <span className="label-mono block text-ink">Self-service</span>
+                  Each booking has a private 256-bit link. Cancelling 24 hours or more ahead refunds the deposit and
+                  emails the customer automatically.
+                </li>
+              </ul>
+            </div>
+          </Block>
+          <Block n="E3" title="Try it">
             <div className="flex flex-col gap-6 bg-blueprint p-6 text-paper sm:flex-row sm:items-center sm:justify-between sm:p-10">
               <div>
                 <p className="label-mono text-lime">Live · real database · demo data</p>
                 <p className="mt-2 max-w-xl text-2xl font-bold tracking-tight">
-                  Book an appointment as a customer, then log in to the owner dashboard and see it in the diary.
+                  Book an appointment and pay the deposit, then log in to the owner dashboard and see it in the diary.
                 </p>
-                <p className="mt-2 text-sm text-paper/70">The demo owner login is shown on the login page.</p>
+                <p className="mt-2 text-sm text-paper/70">
+                  Stripe test mode: card <span className="font-mono">4242 4242 4242 4242</span>, any future date and CVC.
+                  No real money is taken. The demo owner login is shown on the login page.
+                </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <ButtonLink
