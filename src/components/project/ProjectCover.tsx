@@ -162,5 +162,59 @@ export function ProjectCover({
           <p className="mt-1 text-ink-3">BUDGET 68% USED</p>
         </div>
       );
+    case "diary": {
+      // A booking diary: three stylists, 09:00–17:00. Positions in % of the day.
+      const columns: { who: string; blocks: [number, number, string][] }[] = [
+        { who: "AO", blocks: [[7, 22, "Cut & blow-dry"], [31, 61, "Balayage"], [72, 84, "Gloss"]] },
+        { who: "TM", blocks: [[9, 20, "Men's cut"], [25, 47, "Cut & blow-dry"], [56, 67, "Scalp ritual"], [80, 94, "Blow-dry"]] },
+        { who: "IB", blocks: [[4, 42, "Full colour"], [50, 62, "Bond repair"], [69, 96, "Root touch-up"]] },
+      ];
+      return (
+        <div className="relative size-full overflow-hidden bg-paper bg-grid p-[5%] pt-12 font-mono text-[clamp(8px,0.9vw,11px)]">
+          {label}
+          <span className="label-mono absolute right-[5%] top-3 bg-lime px-1.5 py-0.5 text-ink">
+            3 chairs · 0 double-bookings
+          </span>
+          <div className="grid h-full grid-cols-[3rem_repeat(3,1fr)] border-l border-t border-ink">
+            <div className="relative border-r border-ink">
+              {["09", "11", "13", "15", "17"].map((h, i) => (
+                <span key={h} className="absolute left-1 text-ink-3" style={{ top: `calc(${i * 25}% + 2px)` }}>
+                  {h}:00
+                </span>
+              ))}
+            </div>
+            {columns.map((col, c) => (
+              <div key={col.who} className="relative border-b border-r border-ink">
+                <span className="absolute left-1.5 top-1 z-10 text-ink-3">{col.who}</span>
+                {[25, 50, 75].map((y) => (
+                  <div key={y} className="absolute inset-x-0 border-t border-dashed border-rule" style={{ top: `${y}%` }} />
+                ))}
+                {col.blocks.map(([from, to, name]) => (
+                  <div
+                    key={name + from}
+                    className="absolute inset-x-[6%] overflow-hidden border border-ink bg-paper-2 px-1.5 py-1 leading-tight"
+                    style={{ top: `${from}%`, height: `${to - from}%` }}
+                  >
+                    <span className="block truncate">{name}</span>
+                  </div>
+                ))}
+                {c === 1 && (
+                  // The race the database refuses: a second booking overlapping 25–47%.
+                  <div
+                    className="absolute inset-x-[14%] z-10 border-2 border-dashed border-signal bg-signal/10 px-1.5 py-1 leading-tight text-signal"
+                    style={{ top: "33%", height: "20%" }}
+                  >
+                    <span className="block font-bold">
+                      ✕<span className="hidden sm:inline"> REJECTED</span>
+                    </span>
+                    <span className="hidden truncate sm:block">overlap · 23P01</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
   }
 }

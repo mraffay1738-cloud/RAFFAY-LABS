@@ -36,7 +36,8 @@ export type CoverVariant =
   | "terminal"
   | "campus"
   | "energy"
-  | "ledger";
+  | "ledger"
+  | "diary";
 
 export type Project = {
   slug: string;
@@ -249,8 +250,116 @@ export const projects: Project[] = [
     note: "Noir Athletics is a fictional brand. The prices, trainers and testimonials on the site are illustrative, and the photography is from Unsplash.",
   },
   {
-    slug: "cpp-algorithms",
+    slug: "maison-lune",
     index: "03",
+    title: "Maison Lune",
+    kind: "build",
+    discipline: "Web · Full-stack",
+    tagline: "An online booking system for a salon that can't be double-booked.",
+    summary:
+      "A full-stack booking system for a fictional London hair salon. Customers see live availability for each stylist and book in four steps. The owner runs the day from a dashboard with a per-stylist diary and revenue numbers. Built with Next.js, TypeScript and PostgreSQL.",
+    status: { label: "Complete · live", tone: "complete" },
+    problem:
+      "Many small salons still take bookings by phone and Instagram message, then copy them into a paper diary. Double-bookings happen, and every 'is 3 pm free?' message costs a stylist time. An online system has to be quick for the customer, and it must never sell the same chair twice, even when two people book the same slot at the same moment.",
+    approach: [
+      "Wrote slot calculation as a pure function: working hours, existing bookings, appointment length and a 60-minute notice rule go in, free start times come out. There's no database inside it, so it's easy to test.",
+      "Made PostgreSQL the final guard against double-booking. An exclusion constraint rejects any two active bookings for one stylist whose times overlap, and cancelled bookings free their slot.",
+      "Re-checked everything on the server. The browser sends only IDs and a start time; the price, the duration and whether the slot really exists come from the database.",
+      "Worked in the salon's time zone (Europe/London) whatever the server's own zone is, including the daylight-saving change.",
+      "Protected the owner area with hashed passwords, an encrypted session cookie and login rate limiting, and checked the session inside every admin query, not only on the page.",
+      "Used PGlite (Postgres compiled to WebAssembly) on my laptop, so the project runs with no database install. In production it uses Neon Postgres, with Vercel's servers in the same city.",
+    ],
+    features: [
+      { label: "Four-step booking: service, stylist or “any stylist”, date and time, details", status: "done" },
+      { label: "Live availability from working hours, bookings and appointment length", status: "done" },
+      {
+        label: "Database-level protection against double-bookings",
+        status: "done",
+        note: "Tested: five simultaneous bookings for one slot, exactly one succeeds.",
+      },
+      { label: "Confirmation page with Add to Google Calendar", status: "done" },
+      { label: "Owner login with password hashing and rate limiting", status: "done" },
+      { label: "Dashboard: day numbers, week-on-week revenue, cancellation rate, next 7 days", status: "done" },
+      { label: "Per-stylist day diary with working hours and a “now” line", status: "done" },
+      { label: "Status changes: complete, no-show, cancel, restore", status: "done" },
+      { label: "Automated booking-engine tests (10 checks)", status: "done" },
+      { label: "Deployed on Vercel with Neon Postgres", status: "done" },
+      { label: "Stripe deposits to reduce no-shows", status: "planned" },
+      { label: "Email confirmations and reminders", status: "planned" },
+      { label: "Customer link to cancel or reschedule", status: "planned" },
+    ],
+    tech: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Zod",
+      "Server Actions",
+      "Vercel",
+      "Neon",
+    ],
+    spec: [
+      { label: "Type", value: "Full-stack web app" },
+      { label: "Database", value: "PostgreSQL · Neon, London" },
+      { label: "Guard", value: "Exclusion constraint, no overlaps" },
+      { label: "Brand", value: "Fictional, for portfolio use" },
+      { label: "Tests", value: "10 booking-engine checks" },
+    ],
+    links: {
+      github: `${GH}/maison-lune`,
+      demo: "https://maison-lune-five.vercel.app",
+    },
+    cover: "diary",
+    gallery: [
+      {
+        src: "/projects/maison-lune/desktop.jpg",
+        alt: "Maison Lune home page on desktop: the headline Good hair, without the fuss, with Book an appointment and View services buttons beside an arch-shaped moon illustration.",
+        caption: "Live site, home page (1440 px).",
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: "/projects/maison-lune/booking.jpg",
+        alt: "Booking page at the date and time step: a strip of dates, morning and afternoon time slots, and an appointment summary card showing the service, stylist and price.",
+        caption: "Booking, step 3: only times that are really free are offered.",
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: "/projects/maison-lune/dashboard.jpg",
+        alt: "Owner dashboard for Friday 18 December showing appointments, day revenue, week revenue compared with last week, cancellation rate and a bar chart of the next 7 days.",
+        caption: "Owner dashboard (demo data).",
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: "/projects/maison-lune/diary.jpg",
+        alt: "Day diary with one column per stylist, from 09:00 to 19:00, showing appointment blocks and shaded hours when each stylist isn't working.",
+        caption: "Per-stylist diary. Shaded areas are outside working hours.",
+        width: 1152,
+        height: 983,
+      },
+      {
+        src: "/projects/maison-lune/mobile.jpg",
+        alt: "Booking page on a phone: step chips, a row of dates and a grid of morning and afternoon time slots.",
+        caption: "Live site, mobile (390 px).",
+        width: 780,
+        height: 1688,
+      },
+    ],
+    note: "Maison Lune is a fictional salon. Its services, prices, stylists and bookings are demo data, and the owner dashboard has a public demo login, so please use made-up details if you try a booking.",
+    next: [
+      "Take a deposit with Stripe to reduce no-shows",
+      "Send email confirmations and reminders",
+      "Let customers cancel or reschedule from a link",
+      "Let the owner edit services, prices and working hours",
+    ],
+  },
+  {
+    slug: "cpp-algorithms",
+    index: "04",
     title: "C++ Array Algorithms",
     kind: "academic",
     discipline: "Programming Fundamentals",
@@ -291,7 +400,7 @@ export const projects: Project[] = [
   },
   {
     slug: "campusconnect",
-    index: "04",
+    index: "05",
     title: "CampusConnect",
     kind: "showcase",
     discipline: "Web App · Product",
@@ -327,7 +436,7 @@ export const projects: Project[] = [
   },
   {
     slug: "wattwise",
-    index: "05",
+    index: "06",
     title: "WattWise",
     kind: "showcase",
     discipline: "Data · Dashboard · IoT concept",
@@ -363,7 +472,7 @@ export const projects: Project[] = [
   },
   {
     slug: "spendsense",
-    index: "06",
+    index: "07",
     title: "SpendSense",
     kind: "showcase",
     discipline: "Web App · Personal finance",

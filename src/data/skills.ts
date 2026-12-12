@@ -15,13 +15,13 @@ export const skillGroups: SkillGroup[] = [
     code: "PRG",
     title: "Programming",
     skills: [
-      { name: "C++", level: 3, note: "Coursework and all of Cyber Buddy's firmware", used: ["01", "03"] },
+      { name: "C++", level: 3, note: "Coursework and all of Cyber Buddy's firmware", used: ["01", "04"] },
       { name: "Python", level: 2, note: "FastAPI backend for Cyber Buddy's AI chat", used: ["01"] },
       {
         name: "JavaScript / TypeScript",
         level: 1,
-        note: "Used for Noir Athletics and this site; still building fluency",
-        used: ["02", "04", "05", "06"],
+        note: "Used for Noir Athletics, Maison Lune and this site; still building fluency",
+        used: ["02", "03", "05", "06", "07"],
       },
     ],
   },
@@ -49,7 +49,7 @@ export const skillGroups: SkillGroup[] = [
       },
       { name: "Robotics", level: 1, note: "Expressive head movement and sensing", used: ["01"] },
       { name: "Automation", level: 1, note: "Scripts and behaviour state machines", used: ["01"] },
-      { name: "IoT", level: 2, note: "ESP32 ⇄ server over HTTP and secure WebSocket", used: ["01", "05"] },
+      { name: "IoT", level: 2, note: "ESP32 ⇄ server over HTTP and secure WebSocket", used: ["01", "06"] },
     ],
   },
   {
@@ -58,8 +58,19 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: "VS Code", level: 3, note: "Daily editor, with PlatformIO" },
       { name: "Git", level: 2, note: "Branches and commits on every project" },
-      { name: "GitHub", level: 2, note: "Repos, READMEs, Actions CI", used: ["01", "02"] },
-      { name: "Next.js", level: 1, note: "App Router, metadata, static pages", used: ["02", "04", "05", "06"] },
+      { name: "GitHub", level: 2, note: "Repos, READMEs, Actions CI", used: ["01", "02", "03"] },
+      {
+        name: "Next.js",
+        level: 1,
+        note: "App Router, Server Actions, metadata, static pages",
+        used: ["02", "03", "05", "06", "07"],
+      },
+      {
+        name: "PostgreSQL",
+        level: 1,
+        note: "Schema, constraints and Drizzle ORM for Maison Lune's bookings",
+        used: ["03"],
+      },
     ],
   },
 ];

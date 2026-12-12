@@ -62,8 +62,14 @@ export const learningLog: LogEntry[] = [
   {
     id: "web",
     title: "Into the web",
-    body: "Built Noir Athletics with Next.js and TypeScript, and a web dashboard for Cyber Buddy with live status and a virtual OLED. This portfolio is the latest step.",
+    body: "Built Noir Athletics with Next.js and TypeScript, a web dashboard for Cyber Buddy with live status and a virtual OLED, and then this portfolio.",
     tags: ["Next.js", "TypeScript"],
+  },
+  {
+    id: "fullstack",
+    title: "Full-stack, with a real database",
+    body: "Built Maison Lune, a salon booking system on PostgreSQL: live availability, an owner dashboard, and a database rule that makes double-bookings impossible, tested by firing five bookings at one slot at the same moment.",
+    tags: ["PostgreSQL", "Full-stack"],
   },
   {
     id: "next",

@@ -23,7 +23,7 @@ export function Projects() {
             The <span className="font-serif font-normal italic tracking-normal text-cobalt">lab</span> index.
           </>
         }
-        kicker="Six entries. 01 to 03 are my own builds and coursework. 04 to 06 are showcase builds designed for this portfolio: they work, but they run on sample data and have no real users."
+        kicker="Seven entries. 01 to 04 are my own builds and coursework. 05 to 07 are showcase builds designed for this portfolio: they work, but they run on sample data and have no real users."
       />
 
       {/* Featured */}

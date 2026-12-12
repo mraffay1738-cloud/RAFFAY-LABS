@@ -78,6 +78,95 @@ if (b == -1) {
         </Block>
       );
 
+    case "maison-lune":
+      return (
+        <>
+          <Block n="E1" title="No double-bookings">
+            <p className="mb-6 max-w-2xl leading-relaxed text-ink-2">
+              Checking availability in code isn&apos;t enough: two customers can both see 10:15 as free and press Confirm
+              in the same second. So the final rule lives in the database itself, where it can&apos;t be raced.
+            </p>
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
+                <p className="label-mono text-ink-3">db/migrations/0001_init.sql · excerpt</p>
+                <pre className="mt-2 overflow-x-auto border border-ink bg-paper-2 p-4 font-mono text-[12.5px] leading-relaxed">
+                  <code>{`create table bookings (
+  ...
+  stylist_id  integer not null references stylists(id),
+  starts_at   timestamptz not null,
+  ends_at     timestamptz not null,
+  status      text not null default 'confirmed',
+
+  -- One stylist can't have two active bookings
+  -- whose times overlap. Cancelled ones free the slot.
+  constraint bookings_no_overlap exclude using gist (
+    stylist_id with =,
+    tstzrange(starts_at, ends_at) with &&
+  ) where (status <> 'cancelled')
+);`}</code>
+                </pre>
+                <p className="mt-3 text-sm leading-relaxed text-ink-2">
+                  When an insert breaks this rule, Postgres answers with error <code className="font-mono">23P01</code>. The
+                  booking code catches it, tries the next free stylist if the customer chose &ldquo;any stylist&rdquo;, and
+                  otherwise tells them the time was just taken.
+                </p>
+              </div>
+              <div className="min-w-0 lg:col-span-5">
+                <p className="label-mono text-ink-3">npm run test:booking · against the live database</p>
+                <div className="mt-2 border border-ink bg-ink p-4 font-mono text-[12.5px] leading-relaxed text-paper">
+                  {[
+                    "slots skip a busy 10:00–10:30",
+                    "slots respect 60-minute notice",
+                    "London daylight-saving change handled",
+                    "found a free slot in the real diary",
+                    "5 simultaneous bookings → exactly 1 succeeds",
+                    "booked time disappears from availability",
+                    "overlapping start rejected",
+                    "time outside working hours rejected",
+                    "past dates can't be booked",
+                    "cancelled slot can be booked again",
+                  ].map((t) => (
+                    <p key={t}>
+                      <span className="text-lime">✓</span> {t}
+                    </p>
+                  ))}
+                  <p className="mt-2 text-paper/60">All 10 checks passed.</p>
+                </div>
+              </div>
+            </div>
+          </Block>
+          <Block n="E2" title="Try it">
+            <div className="flex flex-col gap-6 bg-blueprint p-6 text-paper sm:flex-row sm:items-center sm:justify-between sm:p-10">
+              <div>
+                <p className="label-mono text-lime">Live · real database · demo data</p>
+                <p className="mt-2 max-w-xl text-2xl font-bold tracking-tight">
+                  Book an appointment as a customer, then log in to the owner dashboard and see it in the diary.
+                </p>
+                <p className="mt-2 text-sm text-paper/70">The demo owner login is shown on the login page.</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <ButtonLink
+                  href="https://maison-lune-five.vercel.app/book"
+                  external
+                  variant="outline"
+                  className="border-paper bg-paper text-ink hover:border-lime hover:bg-lime hover:text-ink"
+                >
+                  Book a slot
+                </ButtonLink>
+                <ButtonLink
+                  href="https://maison-lune-five.vercel.app/admin"
+                  external
+                  variant="outline"
+                  className="border-paper text-paper hover:border-lime hover:bg-lime hover:text-ink"
+                >
+                  Owner dashboard
+                </ButtonLink>
+              </div>
+            </div>
+          </Block>
+        </>
+      );
+
     case "noir-athletics":
       return (
         <Block n="E" title="Visual identity">
